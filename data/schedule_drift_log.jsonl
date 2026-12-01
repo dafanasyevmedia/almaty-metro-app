@@ -1600,3 +1600,4 @@
 {"checked_at": "2026-11-30T20:24:24.352430+05:00", "changed_count": 0, "changes": [], "anomalies": [], "failed": ["KLM"]}
 {"checked_at": "2026-11-30T21:12:43.861339+05:00", "changed_count": 0, "changes": [], "anomalies": [], "failed": ["KLM"]}
 {"checked_at": "2026-12-01T07:12:29.933102+05:00", "changed_count": 1, "changes": [{"station": "KLM", "daytype": "weekend", "direction": "backward", "old_count": 142, "new_count": 88, "first_diff_index": 0, "old_at_first_diff": "06:23:00", "new_at_first_diff": "06:27:48"}], "anomalies": [], "failed": []}
+{"checked_at": "2026-12-01T08:12:32.125721+05:00", "changed_count": 0, "changes": [], "anomalies": [], "failed": []}
