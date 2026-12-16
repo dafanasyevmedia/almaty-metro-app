@@ -619,7 +619,56 @@
     background:linear-gradient(90deg, transparent, oklch(0.95 0.08 132 / .16), transparent);
     animation:headlight 5s ease-in-out infinite; pointer-events:none;
   }
+  /* Новогоднее оформление шапки: класс .newyear на <html> ставит скрипт по датам.
+     Снег — два слоя точек, движется только transform. В гирлянде нет лаймового: он занят
+     под «живые данные». */
+  .ny-decor, .ny-lights{ display:none; }
+  .newyear header{ background:linear-gradient(165deg, var(--brand), var(--brand2)); padding-bottom:26px; }
+  .newyear .ny-decor{ display:block; position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .ny-decor::before, .ny-decor::after{
+    content:''; position:absolute; left:0; right:0; top:-160px; bottom:0;
+    background-size:160px 160px; animation:snowfall 9s linear infinite;
+  }
+  .ny-decor::before{
+    opacity:.85;
+    background-image:
+      radial-gradient(circle 2.5px at 20px 30px, #fff 60%, transparent),
+      radial-gradient(circle 2px at 95px 75px, #fff 60%, transparent),
+      radial-gradient(circle 1.5px at 140px 18px, #fff 60%, transparent),
+      radial-gradient(circle 2px at 58px 128px, #fff 60%, transparent);
+  }
+  .ny-decor::after{
+    opacity:.5; animation-duration:16s;
+    background-image:
+      radial-gradient(circle 1.5px at 70px 12px, #fff 60%, transparent),
+      radial-gradient(circle 1.2px at 12px 96px, #fff 60%, transparent),
+      radial-gradient(circle 1.5px at 122px 118px, #fff 60%, transparent),
+      radial-gradient(circle 1.2px at 150px 66px, #fff 60%, transparent);
+  }
+  @keyframes snowfall{ from{ transform:translateY(0); } to{ transform:translateY(160px); } }
+  .newyear .ny-lights{
+    display:block; position:absolute; left:18px; right:18px; bottom:6px; height:12px;
+    border-top:1px solid oklch(0.99 0.003 255 / .35); pointer-events:none;
+  }
+  .ny-lights::before, .ny-lights::after{
+    content:''; position:absolute; inset:0; background-repeat:repeat-x; background-size:80px 12px;
+    filter:drop-shadow(0 0 4px oklch(0.99 0.05 90 / .7)); animation:twinkle 2.4s ease-in-out infinite;
+  }
+  .ny-lights::before{
+    background-image:
+      radial-gradient(circle 4px at 10px 6px, #ffd166 70%, transparent),
+      radial-gradient(circle 4px at 50px 6px, #ff5d6c 70%, transparent);
+  }
+  .ny-lights::after{
+    animation-delay:-1.2s;
+    background-image:
+      radial-gradient(circle 4px at 30px 6px, #8fd8ff 70%, transparent),
+      radial-gradient(circle 4px at 70px 6px, #ff9f45 70%, transparent);
+  }
+  @keyframes twinkle{ 50%{ opacity:.35; } }
+
   @media (prefers-reduced-motion: reduce){
+    .ny-decor::before, .ny-decor::after, .ny-lights::before, .ny-lights::after{ animation:none; }
     .hero-mascot{ animation:none; }
     .dir-card.wait-soon::after{ animation:none; display:none; }
     .doors-fx .seam{ animation:none; opacity:0; }
@@ -979,6 +1028,8 @@
 </div>
 
 <header>
+  <div class="ny-decor" aria-hidden="true"></div>
+  <div class="ny-lights" aria-hidden="true"></div>
   <div class="hero-row">
     <div class="brand">
       <h1 id="appTitle">Метро Алматы</h1>
@@ -1449,6 +1500,17 @@
       heroCityDay1: 'С Днём города, Алматы!',
       heroCityDay2: 'Сегодня в Алматы праздник — с Днём города!',
       heroCityDay3: 'Алматы, с днём рождения! А вам хорошей поездки',
+      // Новогодние (категории newYearDay и newYearSeason).
+      heroNYSoon1: 'С наступающим! Пусть поезд приходит вовремя',
+      heroNYSoon2: 'Бежите за подарками? Я посчитаю минуты до поезда',
+      heroNYEve1: 'С наступающим! Успеваем к столу?',
+      heroNYEve2: 'Последний день года — пусть дорога домой будет быстрой',
+      heroNYDay1: 'С Новым годом!',
+      heroNYDay2: 'С Новым годом! Пусть все поезда приходят вовремя',
+      heroNYAfter1: 'С Новым годом! Пусть он будет без опозданий',
+      heroNYAfter2: 'Праздники идут, а поезда — по расписанию',
+      heroNYWinter1: 'На улице зима, а под землёй тепло',
+      heroNYWinter2: 'Мандарины взяли? А минуты до поезда посчитаю я',
       heroRepublicDay1: 'С Днём Республики Казахстан!',
       heroRepublicDay2: 'Сегодня праздник — День Республики. Хорошей поездки!',
       heroRepublicDay3: 'С Днём Республики! А метро — по расписанию выходных',
@@ -1622,6 +1684,17 @@
       heroCityDay1: 'Алматы, Қала күні құтты болсын!',
       heroCityDay2: 'Бүгін Алматының мерекесі — Қала күні құтты болсын!',
       heroCityDay3: 'Алматы, туған күніңізбен! Ал сізге жақсы жол тілеймін',
+      // Новогодние (категории newYearDay и newYearSeason).
+      heroNYSoon1: 'Келе жатқан Жаңа жылыңызбен! Пойыз уақытында келсін',
+      heroNYSoon2: 'Сыйлыққа асығып барасыз ба? Пойызға дейінгі минуттарды санап берейін',
+      heroNYEve1: 'Келе жатқан Жаңа жылыңызбен! Дастарханға үлгереміз бе?',
+      heroNYEve2: 'Жылдың соңғы күні — үйге жолыңыз тез болсын',
+      heroNYDay1: 'Жаңа жылыңызбен!',
+      heroNYDay2: 'Жаңа жыл құтты болсын! Барлық пойыз уақытында келсін',
+      heroNYAfter1: 'Жаңа жылыңызбен! Кешігусіз жыл болсын',
+      heroNYAfter2: 'Мереке жалғасуда, ал пойыздар кестемен жүреді',
+      heroNYWinter1: 'Далада қыс, ал жер астында жылы',
+      heroNYWinter2: 'Мандарин алдыңыз ба? Пойызға дейінгі минуттарды мен санаймын',
       heroRepublicDay1: 'Қазақстан Республикасының күнімен!',
       heroRepublicDay2: 'Бүгін мереке — Республика күні. Жолыңыз болсын!',
       heroRepublicDay3: 'Республика күні құтты болсын! Метро демалыс кестесі бойынша жүреді',
@@ -1796,6 +1869,17 @@
       heroCityDay1: 'Happy City Day, Almaty!',
       heroCityDay2: 'It’s Almaty City Day — enjoy the celebrations!',
       heroCityDay3: 'Happy birthday, Almaty! And have a great ride',
+      // Новогодние (категории newYearDay и newYearSeason).
+      heroNYSoon1: 'The New Year is coming! May your train be on time',
+      heroNYSoon2: 'Off to buy presents? I’ll count the minutes to your train',
+      heroNYEve1: 'New Year’s Eve! Will we make it to the table?',
+      heroNYEve2: 'Last day of the year — have a quick ride home',
+      heroNYDay1: 'Happy New Year!',
+      heroNYDay2: 'Happy New Year! May every train be on time',
+      heroNYAfter1: 'Happy New Year! Here’s to a year without delays',
+      heroNYAfter2: 'The holidays go on, and trains run on schedule',
+      heroNYWinter1: 'Winter outside, warm underground',
+      heroNYWinter2: 'Got your tangerines? I’ll count down to your train',
       heroRepublicDay1: 'Happy Republic Day, Kazakhstan!',
       heroRepublicDay2: 'It’s Republic Day today — have a great trip!',
       heroRepublicDay3: 'Happy Republic Day! The metro runs on the weekend schedule today',
@@ -1997,6 +2081,40 @@
     if (almatyDate.getUTCHours() < 3) d.setUTCDate(d.getUTCDate() - 1);
     return d;
   }
+  /* ---------- Новогоднее оформление ----------
+     Включается само каждый год с NY_FROM по NY_TO (по алматинской дате). Для просмотра:
+     ?newyear=1 в адресе включает его в любой день, ?newyear=12-31 — как в указанный день,
+     ?newyear=0 выключает. */
+  var NY_FROM = '12-20', NY_TO = '01-08';
+  // Картинки, у которых есть новогодняя версия: 'idle' → mascot/idle_ny.png,
+  // 'favicon' → favicon_ny.png (значок вкладки; значок «на экране Домой» не меняется).
+  var NEW_YEAR_IMAGES = [];
+  function newYearDay() { // 'MM-DD' внутри сезона, иначе null
+    var preview = /[?&]newyear=([^&#]*)/.exec(location.search);
+    if (preview) {
+      if (preview[1] === '0') return null;
+      return /^\d\d-\d\d$/.test(preview[1]) ? preview[1] : '12-25';
+    }
+    var md = dateKey(almatyNow()).slice(5);
+    return (md >= NY_FROM || md <= NY_TO) ? md : null;
+  }
+  var newYearActive = newYearDay() !== null;
+  function mascotSrc(name) {
+    var festive = newYearActive && NEW_YEAR_IMAGES.indexOf(name) !== -1;
+    return 'mascot/' + name + (festive ? '_ny' : '') + '.png';
+  }
+  if (newYearActive) {
+    document.documentElement.classList.add('newyear');
+    Array.prototype.forEach.call(document.querySelectorAll('img[src^="mascot/"]'), function (img) {
+      img.setAttribute('src', mascotSrc(img.getAttribute('src').slice(7, -4)));
+    });
+    if (NEW_YEAR_IMAGES.indexOf('favicon') !== -1) {
+      Array.prototype.forEach.call(document.querySelectorAll('link[rel~="icon"]'), function (link) {
+        link.href = 'favicon_ny.png';
+      });
+    }
+  }
+
   // Государственные праздники Казахстана: в эти дни метро работает по графику выходных, даже
   // если день будний. Даты грузятся из data/holidays.json. Календарь работает в обе стороны:
   // HOLIDAYS переводит будни в выходные, WORKING_WEEKENDS (суббота/воскресенье, объявленные
@@ -2513,13 +2631,13 @@
     locateDot.className = 'dot' + (kind === 'ok' ? ' ok' : kind === 'err' ? ' err' : kind === 'far' ? ' far' : '');
     locateText.innerHTML = html;
     if (kind === 'loading') {
-      locateMascot.src = 'mascot/idle.png';
+      locateMascot.src = mascotSrc('idle');
       locateMascot.classList.add('show');
     } else if (kind === 'err') {
-      locateMascot.src = 'mascot/searching.png';
+      locateMascot.src = mascotSrc('searching');
       locateMascot.classList.add('show');
     } else if (kind === 'far') {
-      locateMascot.src = 'mascot/far.png';
+      locateMascot.src = mascotSrc('far');
       locateMascot.classList.add('show');
     } else {
       locateMascot.classList.remove('show');
@@ -2623,6 +2741,12 @@
       test: function (ctx) { return ctx.geoKind === 'far'; } },
     { id: 'metroClosed', keys: ['heroClosed1', 'heroClosed2', 'heroClosed3'],
       test: function (ctx) { return ctx.metroClosed; } },
+    // 31 декабря и 1 января — по календарной дате, чтобы после полуночи поздравление сменилось.
+    { id: 'newYearDay', dynamicKeys: function (ctx) {
+        if (ctx.newYearDay === '12-31') return ['heroNYEve1', 'heroNYEve2'];
+        return ctx.newYearDay === '01-01' ? ['heroNYDay1', 'heroNYDay2'] : [];
+      },
+      test: function () { return true; } },
     { id: 'holiday', keys: ['heroHoliday1', 'heroHoliday2'],
       test: function (ctx) { return ctx.isHolidayForced; } },
     { id: 'workingWeekend', keys: ['heroWorkday1'],
@@ -2651,6 +2775,13 @@
       test: function (ctx) { return ctx.weekday === 5; } },
     { id: 'dayWeekendMood', keys: ['heroWeekend1', 'heroWeekend2'],
       test: function (ctx) { return ctx.dayType === 'weekend' && !ctx.isHolidayForced; } },
+    { id: 'newYearSeason', dynamicKeys: function (ctx) {
+        var keys = ['heroNYWinter1', 'heroNYWinter2'];
+        if (ctx.newYearDay >= NY_FROM && ctx.newYearDay <= '12-30') keys.push('heroNYSoon1', 'heroNYSoon2');
+        if (ctx.newYearDay >= '01-02' && ctx.newYearDay <= NY_TO) keys.push('heroNYAfter1', 'heroNYAfter2');
+        return keys;
+      },
+      test: function (ctx) { return !!ctx.newYearDay; } },
     { id: 'aphorism', keys: ['heroAphorism1', 'heroAphorism2', 'heroAphorism3', 'heroAphorism4'],
       test: function () { return true; } },
     { id: 'weather', dynamicKeys: function (ctx) { return ctx.weatherKeys || []; },
@@ -2672,6 +2803,7 @@
       geoKind: locateState.kind,
       metroClosed: metroClosedNow,
       dateKey: dateKey(serviceStart),
+      newYearDay: newYearDay(),
       isHolidayForced: isHolidayForcedWeekend(serviceStart),
       isWeekendForcedWorkday: isWeekendForcedWorkday(serviceStart),
       dayType: dayTypeOf(serviceStart),
@@ -3196,7 +3328,7 @@
           if (peekChance[dirKey].show && mins * 60 <= PEEK_ARRIVE_SEC && !cardEl.querySelector('.peek-mascot-wait')) {
             var peekWait = document.createElement('img');
             peekWait.className = 'peek-mascot-wait';
-            peekWait.src = 'mascot/peek.png';
+            peekWait.src = mascotSrc('peek');
             peekWait.alt = '';
             cardEl.appendChild(peekWait);
           }
@@ -3485,7 +3617,7 @@
       wtgResultCard.className = 'card result show fail';
       wtgResultDir.textContent = t('wtgClosedTitle');
       wtgResultSub.innerHTML = t('wtgClosedMsg', closingClock, openingClock);
-      wtgResultCountdown.innerHTML = '<img class="wtg-taxi-mascot" src="mascot/sleeping.png" alt="" />';
+      wtgResultCountdown.innerHTML = '<img class="wtg-taxi-mascot" src="' + mascotSrc('sleeping') + '" alt="" />';
       wtgStopCountdown();
       wtgRenderRoute(null);
       return;
@@ -3567,11 +3699,11 @@
   var runnerImg1 = new Image();
   var runnerImg1Ready = false;
   runnerImg1.onload = function () { runnerImg1Ready = true; };
-  runnerImg1.src = 'mascot/run1.png';
+  runnerImg1.src = mascotSrc('run1');
   var runnerImg2 = new Image();
   var runnerImg2Ready = false;
   runnerImg2.onload = function () { runnerImg2Ready = true; };
-  runnerImg2.src = 'mascot/run2.png';
+  runnerImg2.src = mascotSrc('run2');
 
   var runnerState = 'idle'; // idle | playing | over
   var runnerRafId = null;
