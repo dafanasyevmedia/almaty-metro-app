@@ -244,7 +244,10 @@
   .locate-content{ flex:1; min-width:0; }
   .locate-mascot{ width:72px; height:72px; flex:none; display:none; object-fit:contain; }
   .locate-mascot.show{ display:block; }
-  .locate-row{ display:flex; align-items:center; gap:10px; }
+  /* flex-wrap: если «Выбрать станцию» не помещается рядом с текстом (узкий телефон),
+     кнопка уходит на строку ниже. */
+  .locate-row{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .locate-row .btn{ margin-left:auto; }
   .locate-row .dot{ width:9px; height:9px; border-radius:50%; background:var(--muted); flex:none; }
   .locate-row .dot.ok{ background:var(--success); }
   .locate-row .dot.err{ background:var(--danger); }
@@ -2086,7 +2089,7 @@
      Включается само каждый год с NY_FROM по NY_TO (по алматинской дате). Для просмотра:
      ?newyear=1 в адресе включает его в любой день, ?newyear=12-31 — как в указанный день,
      ?newyear=0 выключает. */
-  var NY_FROM = '12-20', NY_TO = '01-14'; // с 15 января — обычное оформление
+  var NY_FROM = '12-16', NY_TO = '01-14'; // с 15 января — обычное оформление
   // Картинки, у которых есть новогодняя версия: 'idle' → mascot/idle_ny.png,
   // 'favicon' → favicon_ny.png (значок вкладки; значок «на экране Домой» не меняется).
   var NEW_YEAR_IMAGES = ['idle', 'searching', 'far', 'sleeping', 'peek', 'run1', 'run2', 'offline', 'favicon'];
