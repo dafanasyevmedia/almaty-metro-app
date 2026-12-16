@@ -4,10 +4,13 @@
  * Стиль тот же, что у index.html (var/function, без стрелочных функций и async/await) —
  * для совместимости со старыми WebView.
  *
- * Две стратегии кеша:
- *  - Страница и статичные ассеты (иконки, маскоты, шрифты) — stale-while-revalidate:
- *    сразу отдаётся кеш, свежая версия подтягивается в фоне. Код меняется редко, секунда
- *    устаревания не страшна ради мгновенной загрузки.
+ * Три стратегии кеша:
+ *  - Страница (переходы по адресу) — network-first с таймаутом: давно не заходивший человек
+ *    должен получить текущий код, а не сохранённую копию, которая может не совпадать со
+ *    свежими данными. Кеш — если сеть не ответила за PAGE_TIMEOUT_MS, недоступна или
+ *    сервер отвечает ошибкой 5xx.
+ *  - Статичные ассеты (иконки, маскоты, шрифты) — stale-while-revalidate: сразу отдаётся
+ *    кеш, свежая версия подтягивается в фоне.
  *  - data/*.json (расписание, станции, праздники) — network-first с таймаутом:
  *    сначала сеть (важна свежесть), и только если она не ответила за NETWORK_TIMEOUT_MS
  *    или недоступна — кеш. Так у входа в метро при слабом сигнале не приходится ждать
@@ -22,6 +25,8 @@
 
 var CACHE_NAME = 'almaty-metro-v2';
 var NETWORK_TIMEOUT_MS = 5000;
+// Короче, чем для данных: после страницы ещё загружаются data/*.json.
+var PAGE_TIMEOUT_MS = 3000;
 
 // Пути «данных» — для них network-first вместо stale-while-revalidate. Сравнение по
 // вхождению в pathname, потому что URL запроса абсолютный.
@@ -133,6 +138,47 @@ function networkFirst(request) {
   });
 }
 
+// Сохранённая копия страницы: точная, а если такой нет — та же страница с другими
+// параметрами адреса (utm-метки, cal.html?data=…).
+function cachedPage(request) {
+  return caches.open(CACHE_NAME).then(function (cache) {
+    return cache.match(request).then(function (cached) {
+      return cached || cache.match(request, { ignoreSearch: true });
+    });
+  });
+}
+
+function pageNetworkFirst(event) {
+  var request = event.request;
+  var network = fetch(request);
+
+  // Кеш обновляется и тогда, когда ответ опоздал и уже отдана сохранённая копия.
+  // Копию ответа нужно снять до того, как его тело прочитает браузер, поэтому этот
+  // обработчик подписывается на network первым.
+  event.waitUntil(network.then(function (response) {
+    if (!response.ok) return;
+    var copy = response.clone();
+    return caches.open(CACHE_NAME).then(function (cache) { return cache.put(request, copy); });
+  }).catch(function () { /* сети нет — кеш остаётся прежним */ }));
+
+  return new Promise(function (resolve) {
+    var timer = setTimeout(function () {
+      cachedPage(request).then(function (cached) {
+        if (cached) resolve(cached); // копии нет (первый визит) — ждём сеть дальше
+      });
+    }, PAGE_TIMEOUT_MS);
+
+    network.then(function (response) {
+      clearTimeout(timer);
+      if (response.status < 500) return resolve(response);
+      cachedPage(request).then(function (cached) { resolve(cached || response); });
+    }, function () {
+      clearTimeout(timer);
+      cachedPage(request).then(function (cached) { resolve(cached || Response.error()); });
+    });
+  });
+}
+
 function staleWhileRevalidate(request) {
   return caches.open(CACHE_NAME).then(function (cache) {
     return cache.match(request).then(function (cached) {
@@ -156,6 +202,8 @@ self.addEventListener('fetch', function (event) {
 
   if (isDataRequest(url)) {
     event.respondWith(networkFirst(request));
+  } else if (request.mode === 'navigate') {
+    event.respondWith(pageNetworkFirst(event));
   } else {
     event.respondWith(staleWhileRevalidate(request));
   }
