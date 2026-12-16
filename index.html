@@ -2091,8 +2091,10 @@
      ?newyear=0 выключает. */
   var NY_FROM = '12-16', NY_TO = '01-14'; // с 15 января — обычное оформление
   // Картинки, у которых есть новогодняя версия: 'idle' → mascot/idle_ny.png,
-  // 'favicon' → favicon_ny.png (значок вкладки; значок «на экране Домой» не меняется).
-  var NEW_YEAR_IMAGES = ['idle', 'searching', 'far', 'sleeping', 'peek', 'run1', 'run2', 'offline', 'favicon'];
+  // 'favicon' → favicon_ny.png (значок вкладки), 'homescreen' → значки «на экране Домой»
+  // (apple-touch-icon_ny.png и site_ny.webmanifest). Телефон запоминает значок при добавлении
+  // сайта на экран и после праздников сам его не меняет.
+  var NEW_YEAR_IMAGES = ['idle', 'searching', 'far', 'sleeping', 'peek', 'run1', 'run2', 'offline', 'favicon', 'homescreen'];
   function newYearDay() { // 'MM-DD' внутри сезона, иначе null
     var preview = /[?&]newyear=([^&#]*)/.exec(location.search);
     if (preview) {
@@ -2116,6 +2118,10 @@
       Array.prototype.forEach.call(document.querySelectorAll('link[rel~="icon"]'), function (link) {
         link.href = 'favicon_ny.png';
       });
+    }
+    if (NEW_YEAR_IMAGES.indexOf('homescreen') !== -1) {
+      document.querySelector('link[rel="apple-touch-icon"]').href = 'apple-touch-icon_ny.png';
+      document.querySelector('link[rel="manifest"]').href = 'site_ny.webmanifest';
     }
   }
 

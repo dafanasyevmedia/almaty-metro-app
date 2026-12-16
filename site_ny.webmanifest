@@ -1,0 +1,21 @@
+{
+  "name": "Almaty Metro",
+  "short_name": "ALA Metro",
+  "icons": [
+    {
+      "src": "android-chrome-192x192_ny.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "android-chrome-512x512_ny.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "theme_color": "#0a0e12",
+  "background_color": "#0a0e12",
+  "display": "standalone"
+}
