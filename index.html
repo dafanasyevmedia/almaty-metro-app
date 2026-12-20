@@ -210,7 +210,7 @@
     flex:none; align-self:flex-end; display:none; flex-direction:column; align-items:flex-end;
     background:oklch(0.99 0.003 255 / .18); color:oklch(0.99 0.003 255);
     border-radius:14px; padding:8px 11px; font-size:12.5px; font-weight:700;
-    white-space:nowrap; gap:2px;
+    white-space:nowrap; gap:2px; text-decoration:none;
   }
   .weather-widget.show{ display:inline-flex; }
   .weather-widget .weather-now{ display:flex; align-items:center; gap:5px; }
@@ -1047,10 +1047,10 @@
   <div class="hero-bottom">
     <img class="hero-mascot" src="mascot/idle.png" alt="" />
     <p id="appSubtitle">Онлайн-расписание — сколько ждать до поезда</p>
-    <span id="weatherWidget" class="weather-widget" aria-hidden="true">
+    <a id="weatherWidget" class="weather-widget" href="https://open-meteo.com/" target="_blank" rel="noopener" title="Weather data by Open-Meteo.com" aria-label="Weather data by Open-Meteo.com">
       <span class="weather-now"><span class="weather-icon"></span><span class="weather-temp"></span></span>
       <span class="weather-range" style="display:none"></span>
-    </span>
+    </a>
   </div>
 </header>
 
