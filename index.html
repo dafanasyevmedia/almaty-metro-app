@@ -2348,6 +2348,39 @@
     return samples[Math.floor(samples.length / 2)];
   }
 
+  // Среди элементов timeline, отправляющихся не раньше depTime и не позже чем через
+  // MAX_SEGMENT_MIN минут, выбирает тот, чей промежуток ближе всего к typical (обычное время
+  // перегона, см. medianSegmentTravelMin), а не просто первый по хронологии. Нужно потому, что
+  // у соседней станции отправлений иногда чуть больше, чем у текущей — часть поездов начинает
+  // или заканчивает движение прямо на ней, не продолжая рейс с текущей станции (пример — Калкаман:
+  // станция ещё не до конца подключена, автоматическая сигнализация не на всех рейсах, поэтому
+  // часть поездов проезжает только до Б. Момышулы и обратно, не доходя до Калкамана) — и такое
+  // «чужое» отправление может случайно оказаться ближе по времени, чем настоящее продолжение
+  // этого же поезда. Без typical (null) ведёт себя как раньше — берёт первое в пределах окна.
+  function bestSegmentMatch(timeline, depTime, typical) {
+    var startIdx = firstTimelineIndexAfter(timeline, depTime);
+    var best = null, bestScore = Infinity;
+    for (var k = startIdx; k < timeline.length; k++) {
+      var gap = timeline[k].minutes - depTime;
+      if (gap > MAX_SEGMENT_MIN) break;
+      var score = typical != null ? Math.abs(gap - typical) : gap;
+      if (score < bestScore) { bestScore = score; best = timeline[k]; }
+    }
+    return best;
+  }
+  // Зеркало bestSegmentMatch — поиск назад, для matchPrevDeparture.
+  function bestSegmentMatchBefore(timeline, atTime, typical) {
+    var startIdx = lastTimelineIndexAtOrBefore(timeline, atTime);
+    var best = null, bestScore = Infinity;
+    for (var k = startIdx; k >= 0; k--) {
+      var gap = atTime - timeline[k].minutes;
+      if (gap > MAX_SEGMENT_MIN) break;
+      var score = typical != null ? Math.abs(gap - typical) : gap;
+      if (score < bestScore) { bestScore = score; best = timeline[k]; }
+    }
+    return best;
+  }
+
   // Есть ли у станции хоть какое-то расписание (у только что открытой его может ещё не быть).
   function hasSchedule(slug) {
     var st = SCHEDULE.stations[slug];
@@ -2376,11 +2409,10 @@
   function matchNextArrival(depTime, curSlug, nextSlug, direction, serviceStart) {
     var nextTimeline = buildTimeline(nextSlug, direction, serviceStart);
     if (nextTimeline.length) {
-      var m = firstTimelineIndexAfter(nextTimeline, depTime);
-      if (m < nextTimeline.length && nextTimeline[m].minutes - depTime <= MAX_SEGMENT_MIN) {
-        return { minutes: nextTimeline[m].minutes, estimated: false };
-      }
-      return null;
+      var curTimeline = buildTimeline(curSlug, direction, serviceStart);
+      var typical = medianSegmentTravelMin(curTimeline, nextTimeline);
+      var best = bestSegmentMatch(nextTimeline, depTime, typical);
+      return best ? { minutes: best.minutes, estimated: false } : null;
     }
     var oppDir = direction === 'forward' ? 'backward' : 'forward';
     var est = medianSegmentTravelMin(
@@ -2397,11 +2429,10 @@
   function matchPrevDeparture(atTime, curSlug, prevSlug, direction, serviceStart) {
     var prevTimeline = buildTimeline(prevSlug, direction, serviceStart);
     if (prevTimeline.length) {
-      var m = lastTimelineIndexAtOrBefore(prevTimeline, atTime);
-      if (m >= 0 && atTime - prevTimeline[m].minutes <= MAX_SEGMENT_MIN) {
-        return { minutes: prevTimeline[m].minutes, estimated: false };
-      }
-      return null;
+      var curTimeline = buildTimeline(curSlug, direction, serviceStart);
+      var typical = medianSegmentTravelMin(prevTimeline, curTimeline);
+      var best = bestSegmentMatchBefore(prevTimeline, atTime, typical);
+      return best ? { minutes: best.minutes, estimated: false } : null;
     }
     var oppDir = direction === 'forward' ? 'backward' : 'forward';
     var est = medianSegmentTravelMin(
@@ -2526,9 +2557,9 @@
         if (kf >= 0) {
           var d1 = depFwd[kf].minutes, a1 = null, extraDwell1 = 0, matchedFwd = false;
           if (arrFwd.length) {
-            var mf = firstTimelineIndexAfter(arrFwd, d1);
-            if (mf < arrFwd.length && arrFwd[mf].minutes - d1 <= MAX_SEGMENT_MIN) {
-              a1 = arrFwd[mf].minutes;
+            var candFwd = bestSegmentMatch(arrFwd, d1, medianSegmentTravelMin(depFwd, arrFwd));
+            if (candFwd) {
+              a1 = candFwd.minutes;
               matchedFwd = true;
             }
           }
@@ -2552,9 +2583,9 @@
         if (kb >= 0) {
           var d2 = depBwd[kb].minutes, a2 = null, extraDwell2 = 0, matchedBwd = false;
           if (arrBwd.length) {
-            var mb = firstTimelineIndexAfter(arrBwd, d2);
-            if (mb < arrBwd.length && arrBwd[mb].minutes - d2 <= MAX_SEGMENT_MIN) {
-              a2 = arrBwd[mb].minutes;
+            var candBwd = bestSegmentMatch(arrBwd, d2, medianSegmentTravelMin(depBwd, arrBwd));
+            if (candBwd) {
+              a2 = candBwd.minutes;
               matchedBwd = true;
             }
           }
