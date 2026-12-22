@@ -2348,21 +2348,36 @@
     return samples[Math.floor(samples.length / 2)];
   }
 
+  // Насколько сопоставленный перегон может отличаться от typical (медианного времени перегона),
+  // прежде чем считать совпадение случайным, а не настоящим продолжением того же рейса. Порог —
+  // половина typical (меньше для коротких перегонов вроде Калкамана, больше для длинных), но не
+  // меньше TOLERANCE_FLOOR_MIN — иначе на коротких перегонах порог выродился бы в единицы секунд.
+  // Без этого порога bestSegmentMatch/bestSegmentMatchBefore всегда возвращали бы «наименее плохого»
+  // кандидата, даже когда на самом деле для рейса нет ни одного настоящего продолжения (см. ниже).
+  var TOLERANCE_FLOOR_MIN = 2;
+  function segmentGapPlausible(gap, typical) {
+    if (typical == null) return true;
+    return Math.abs(gap - typical) <= Math.max(TOLERANCE_FLOOR_MIN, typical / 2);
+  }
+
   // Среди элементов timeline, отправляющихся не раньше depTime и не позже чем через
   // MAX_SEGMENT_MIN минут, выбирает тот, чей промежуток ближе всего к typical (обычное время
-  // перегона, см. medianSegmentTravelMin), а не просто первый по хронологии. Нужно потому, что
+  // перегона, см. medianSegmentTravelMin), а не просто первый по хронологии, и только если этот
+  // промежуток правдоподобен (см. segmentGapPlausible) — иначе возвращает null. Нужно потому, что
   // у соседней станции отправлений иногда чуть больше, чем у текущей — часть поездов начинает
   // или заканчивает движение прямо на ней, не продолжая рейс с текущей станции (пример — Калкаман:
   // станция ещё не до конца подключена, автоматическая сигнализация не на всех рейсах, поэтому
   // часть поездов проезжает только до Б. Момышулы и обратно, не доходя до Калкамана) — и такое
   // «чужое» отправление может случайно оказаться ближе по времени, чем настоящее продолжение
-  // этого же поезда. Без typical (null) ведёт себя как раньше — берёт первое в пределах окна.
+  // этого же поезда, или вовсе оказаться единственным кандидатом в окне. Без typical (null) ведёт
+  // себя как раньше — берёт первое в пределах окна, без проверки правдоподобия.
   function bestSegmentMatch(timeline, depTime, typical) {
     var startIdx = firstTimelineIndexAfter(timeline, depTime);
     var best = null, bestScore = Infinity;
     for (var k = startIdx; k < timeline.length; k++) {
       var gap = timeline[k].minutes - depTime;
       if (gap > MAX_SEGMENT_MIN) break;
+      if (!segmentGapPlausible(gap, typical)) continue;
       var score = typical != null ? Math.abs(gap - typical) : gap;
       if (score < bestScore) { bestScore = score; best = timeline[k]; }
     }
@@ -2375,6 +2390,7 @@
     for (var k = startIdx; k >= 0; k--) {
       var gap = atTime - timeline[k].minutes;
       if (gap > MAX_SEGMENT_MIN) break;
+      if (!segmentGapPlausible(gap, typical)) continue;
       var score = typical != null ? Math.abs(gap - typical) : gap;
       if (score < bestScore) { bestScore = score; best = timeline[k]; }
     }
@@ -2563,11 +2579,13 @@
               matchedFwd = true;
             }
           }
-          if (!matchedFwd) {
-            // Либо у станции i+1 нет списка «вперёд» (настоящая конечная), либо в нём нет соответствия
-            // этому короткому/ночному рейсу — станция просто не публикует продолжение. В обоих случаях
-            // время перегона оценивается по обратному направлению той же пары станций, а стоянка
-            // продлевается на конечной: иначе маркер обрывался бы на станцию раньше конечной рейса.
+          if (!matchedFwd && !arrFwd.length) {
+            // У станции i+1 нет списка «вперёд» вообще — настоящая конечная (а не просто короткий
+            // рейс, который не доходит до неё, см. bestSegmentMatch): время перегона оценивается по
+            // обратному направлению той же пары станций, а стоянка продлевается — иначе маркер
+            // обрывался бы на станцию раньше конечной. Если список непуст, но bestSegmentMatch не
+            // нашёл правдоподобного совпадения — это и есть короткий рейс: маркер должен пропасть на
+            // этом перегоне по-настоящему, а не доехать до станции, которую этот поезд не проезжает.
             var estFwd = medianSegmentTravelMin(bwdTimelines[i + 1], bwdTimelines[i]);
             if (estFwd != null) { a1 = d1 + estFwd; extraDwell1 = DWELL_MIN; }
           }
@@ -2589,7 +2607,7 @@
               matchedBwd = true;
             }
           }
-          if (!matchedBwd) {
+          if (!matchedBwd && !arrBwd.length) {
             // То же, что в ветке «вперёд» выше.
             var estBwd = medianSegmentTravelMin(fwdTimelines[i], fwdTimelines[i + 1]);
             if (estBwd != null) { a2 = d2 + estBwd; extraDwell2 = DWELL_MIN; }
